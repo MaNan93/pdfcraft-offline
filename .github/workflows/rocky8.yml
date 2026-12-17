@@ -1,0 +1,26 @@
+name: PdfCraft Rocky 8
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['build.sh', '.github/workflows/rocky8.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test in Rocky Linux 8
+        run: docker run --rm -v "$PWD:/work" -w /work rockylinux:8 bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdfcraft-0.23.1-rocky8-x86_64
+          path: |
+            pdfcraft-rocky8.tar.gz
+            SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
